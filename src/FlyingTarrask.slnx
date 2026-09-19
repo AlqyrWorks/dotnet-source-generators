@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+  </Configurations>
+  <Project Path="FlyingTarrask.Generators.Shared/FlyingTarrask.Generators.Shared.csproj" />
+  <Project Path="FlyingTarrask.Endpoints.Attributes/FlyingTarrask.Endpoints.Attributes.csproj" />
+  <Project Path="FlyingTarrask.Endpoints.Generator/FlyingTarrask.Endpoints.Generator.csproj" />
+  <Project Path="FlyingTarrask.EntityFrameworkCore.Attributes/FlyingTarrask.EntityFrameworkCore.Attributes.csproj" />
+  <Project Path="FlyingTarrask.EntityFrameworkCore.Generator/FlyingTarrask.EntityFrameworkCore.Generator.csproj" />
+</Solution>

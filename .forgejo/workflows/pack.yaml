@@ -1,0 +1,47 @@
+name: pack
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  pack:
+    runs-on: docker
+    steps:
+      - uses: actions/checkout@v4
+      - name: pack and push GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' Directory.Build.props | head -n 1)
+          if [ -z "$VERSION" ]; then
+            echo "Directory.Build.props has no Version" >&2
+            exit 1
+          fi
+          case "${GITHUB_REF:-}" in
+            refs/tags/v*)
+              TAG="${REF_NAME#v}"
+              if [ "$TAG" != "$VERSION" ]; then
+                echo "tag v${TAG} does not match Version ${VERSION} in Directory.Build.props" >&2
+                exit 1
+              fi
+              ;;
+          esac
+          docker run --rm \
+            -v "$PWD":/src -w /src \
+            -e GITHUB_TOKEN \
+            mcr.microsoft.com/dotnet/sdk:10.0 \
+            bash -c '
+              set -euo pipefail
+              dotnet pack src/FlyingTarrask.Endpoints.Attributes/FlyingTarrask.Endpoints.Attributes.csproj -c Release -o artifacts
+              dotnet pack src/FlyingTarrask.EntityFrameworkCore.Attributes/FlyingTarrask.EntityFrameworkCore.Attributes.csproj -c Release -o artifacts
+              dotnet nuget push artifacts/*.nupkg \
+                --source https://nuget.pkg.github.com/FlyingTarrask/index.json \
+                --api-key "$GITHUB_TOKEN" \
+                --skip-duplicate
+            '

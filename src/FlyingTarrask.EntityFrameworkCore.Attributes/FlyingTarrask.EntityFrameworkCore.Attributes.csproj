@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netstandard2.0</TargetFramework>
+		<RootNamespace>FlyingTarrask.EntityFrameworkCore</RootNamespace>
+		<AssemblyName>FlyingTarrask.EntityFrameworkCore.Attributes</AssemblyName>
+		<PackageId>FlyingTarrask.EntityFrameworkCore</PackageId>
+		<Description>EF Core IEntityTypeConfiguration discovery attributes plus source generator (ApplyEntityConfigurations).</Description>
+		<PackageTags>efcore;entityframework;source-generator;roslyn</PackageTags>
+		<DevelopmentDependency>false</DevelopmentDependency>
+		<GeneratorProject>$(MSBuildThisFileDirectory)..\FlyingTarrask.EntityFrameworkCore.Generator\FlyingTarrask.EntityFrameworkCore.Generator.csproj</GeneratorProject>
+	</PropertyGroup>
+
+	<Import Project="..\PackAnalyzer.targets" />
+
+</Project>
