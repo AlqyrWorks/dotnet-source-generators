@@ -1,8 +1,11 @@
 # FlyingTarrask source generators
 
-NuGet packages on GitHub Packages (`FlyingTarrask.Endpoints`, `FlyingTarrask.EntityFrameworkCore`).
+These packages do not add a framework, a new programming model, or extra features on top of ASP.NET Core and EF Core. They only generate the wiring you would otherwise write by hand: `MapGet` / `MapPost` / …, `UseMiddleware`, `MapGroup`, `ApplyConfiguration`, `AddInterceptors`. The point is to stop forgetting a registration when you add a type.
 
-## Usage
+Two independent packages on GitHub Packages:
+
+- [`FlyingTarrask.Endpoints`](#flyingtarraskendpoints) — HTTP endpoints, route groups, middleware
+- [`FlyingTarrask.EntityFrameworkCore`](#flyingtarraskentityframeworkcore) — entity configurations and interceptors
 
 Feed (auth required, even for public packages):
 
@@ -16,22 +19,30 @@ https://nuget.pkg.github.com/FlyingTarrask/index.json
 </packageSources>
 ```
 
-```xml
-<PackageReference Include="FlyingTarrask.Endpoints" Version="0.1.0" />
-<PackageReference Include="FlyingTarrask.EntityFrameworkCore" Version="0.1.0" />
-```
-
 Do not set `DevelopmentDependency` on these references: the attributes assemblies are runtime dependencies.
 
-### Endpoints
+---
+
+## FlyingTarrask.Endpoints
+
+```xml
+<PackageReference Include="FlyingTarrask.Endpoints" Version="0.1.1" />
+```
 
 Call `MapEndpoints` once. It registers `[Middleware]` types, then maps `[RouteGroup]` and HTTP endpoints.
 
 ```csharp
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
 app.MapEndpoints();
+app.Run();
 ```
 
-HTTP types are public non-generic classes with `[Get]` / `[Post]` / `[Put]` / `[Patch]` / `[Delete]` / `[Head]` / `[Options]` and one public static `Handle` or `HandleAsync`. The generator uses the `Delegate` overload of `Map*`, so RDF binding, filters, and OpenAPI metadata on that method apply. Optional `Configure(RouteHandlerBuilder)` receives the builder (`WithName`, `Produces`, `AddEndpointFilter`, …).
+Without the generator you would keep a growing list of `app.MapGet(...)`, `app.MapGroup(...)`, and `app.UseMiddleware<T>()` in `Program.cs`. With it, a public type plus an attribute is enough; `MapEndpoints` picks the type up at compile time.
+
+### HTTP endpoints
+
+Public non-generic class, `[Get]` / `[Post]` / `[Put]` / `[Patch]` / `[Delete]` / `[Head]` / `[Options]`, and one public static `Handle` or `HandleAsync`. The generator uses the `Delegate` overload of `Map*`, so parameter binding, filters, and OpenAPI metadata on that method apply. Optional `Configure(RouteHandlerBuilder)` receives the builder (`WithName`, `Produces`, `AddEndpointFilter`, …).
 
 ```csharp
 [Get("/items/{id}")]
@@ -42,7 +53,15 @@ public static class GetItem
 	public static void Configure(RouteHandlerBuilder builder) =>
 		builder.WithName("GetItem").Produces<int>();
 }
+
+[Post("/items")]
+public static class CreateItem
+{
+	public static IResult Handle(Item body) => Results.Created($"/items/{body.Id}", body);
+}
 ```
+
+### Route groups
 
 `[RouteGroup("prefix")]` types only have `Configure(RouteGroupBuilder)` (no `Handle`). Empty prefix is valid. Nest an endpoint or another group with `[UseGroup(typeof(TheGroup))]`. Cycles and self-references fail the build (`FTE003`).
 
@@ -61,7 +80,9 @@ public static class ListItems
 }
 ```
 
-`[Middleware]` types have one public static `Handle` / `HandleAsync` that returns `Task` or `ValueTask` and takes `HttpContext` plus `RequestDelegate`. Extra parameters are resolved from DI; `CancellationToken` uses `RequestAborted`. Constructor types on `[Middleware(typeof(Other))]` run first (topological order; cycles fail with `FTM002`).
+### Middleware
+
+`[Middleware]` types have one public static `Handle` / `HandleAsync` that returns `Task` or `ValueTask` and takes `HttpContext` plus `RequestDelegate`. Extra parameters come from DI; `CancellationToken` uses `RequestAborted`. Constructor types on `[Middleware(typeof(Other))]` run first (topological order; cycles fail with `FTM002`).
 
 ```csharp
 [Middleware]
@@ -75,9 +96,19 @@ public static class RequestId
 }
 ```
 
-### Entity Framework Core
+---
 
-Mark public concrete `IEntityTypeConfiguration<T>` types that have a public parameterless constructor. Do not put the attribute on open generic bases.
+## FlyingTarrask.EntityFrameworkCore
+
+```xml
+<PackageReference Include="FlyingTarrask.EntityFrameworkCore" Version="0.1.1" />
+```
+
+### Entity configurations
+
+Mark public concrete `IEntityTypeConfiguration<T>` types that have a public parameterless constructor. Call `ApplyEntityConfigurations` once on the `ModelBuilder`. Do not put the attribute on open generic bases.
+
+Without the generator you would list every `builder.ApplyConfiguration(new ItemConfiguration())` in `OnModelCreating`. The attribute is the discovery hook; the extension emits those calls.
 
 ```csharp
 [EntityConfiguration]
@@ -85,14 +116,45 @@ public sealed class ItemConfiguration : IEntityTypeConfiguration<Item>
 {
 	public void Configure(EntityTypeBuilder<Item> builder) => builder.HasKey(x => x.Id);
 }
-```
 
-```csharp
-protected override void OnModelCreating(ModelBuilder modelBuilder)
+public sealed class AppDbContext : DbContext
 {
-	modelBuilder.ApplyEntityConfigurations();
+	public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+	{
+	}
+
+	protected override void OnModelCreating(ModelBuilder modelBuilder)
+	{
+		modelBuilder.ApplyEntityConfigurations();
+	}
 }
 ```
+
+### Interceptors
+
+Mark public concrete `IInterceptor` types (including `ISaveChangesInterceptor`). Call `AddEntityInterceptors` on the service collection and again on the `DbContext` options with the `IServiceProvider`. Constructor parameters are resolved from DI (`AddScoped`); the generator does not `new` the type.
+
+Without the generator you would keep a `Type[]` of interceptors, `AddScoped` each one, and `AddInterceptors(GetRequiredService(...))`. Registration order is ordinal by fully qualified type name.
+
+```csharp
+[Interceptor]
+public sealed class CreatedAtInterceptor : ISaveChangesInterceptor
+{
+	public InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
+	{
+		return result;
+	}
+}
+
+services.AddEntityInterceptors();
+services.AddDbContextPool<AppDbContext>((sp, options) =>
+{
+	options.UseNpgsql(connectionString);
+	options.AddEntityInterceptors(sp);
+});
+```
+
+---
 
 ## Maintenance
 

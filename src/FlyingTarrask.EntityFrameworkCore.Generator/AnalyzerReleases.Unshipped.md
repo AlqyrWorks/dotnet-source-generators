@@ -6,3 +6,4 @@
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 FEC001 | FlyingTarrask.EntityFrameworkCore | Error | Invalid entity configuration type
+FEC002 | FlyingTarrask.EntityFrameworkCore | Error | Invalid interceptor type

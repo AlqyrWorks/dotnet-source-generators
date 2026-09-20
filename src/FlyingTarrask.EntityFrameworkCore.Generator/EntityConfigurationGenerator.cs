@@ -92,7 +92,7 @@ public sealed class EntityConfigurationGenerator : IIncrementalGenerator
 
 			namespace FlyingTarrask.EntityFrameworkCore;
 
-			public static class FlyingTarraskEfExtensions
+			public static partial class FlyingTarraskEfExtensions
 			{
 				public static void ApplyEntityConfigurations(this global::Microsoft.EntityFrameworkCore.ModelBuilder builder)
 				{

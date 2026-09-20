@@ -82,4 +82,32 @@ public static class TypeDiscovery
 
 		return false;
 	}
+
+	public static bool ImplementsInterface(INamedTypeSymbol type, string containingNamespace, string metadataName)
+	{
+		foreach (var iface in type.AllInterfaces)
+		{
+			if (string.Equals(iface.MetadataName, metadataName, StringComparison.Ordinal)
+			    && iface.TypeParameters.IsDefaultOrEmpty
+			    && string.Equals(iface.ContainingNamespace.ToDisplayString(), containingNamespace, StringComparison.Ordinal))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public static bool HasPublicConstructor(INamedTypeSymbol type)
+	{
+		foreach (var ctor in type.InstanceConstructors)
+		{
+			if (ctor.DeclaredAccessibility == Accessibility.Public)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 }
