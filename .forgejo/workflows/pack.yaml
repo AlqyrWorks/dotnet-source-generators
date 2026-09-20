@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: pack and push GitHub Packages
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_PACKAGES_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
           GITHUB_REF: ${{ github.ref }}
           REF_NAME: ${{ github.ref_name }}
         run: |
@@ -34,14 +34,18 @@ jobs:
           esac
           docker run --rm \
             -v "$PWD":/src -w /src \
-            -e GITHUB_TOKEN \
+            -e GH_PACKAGES_TOKEN \
             mcr.microsoft.com/dotnet/sdk:10.0 \
             bash -c '
               set -euo pipefail
+              if [ -z "${GH_PACKAGES_TOKEN:-}" ]; then
+                echo "secret GH_PACKAGES_TOKEN is missing" >&2
+                exit 1
+              fi
               dotnet pack src/FlyingTarrask.Endpoints.Attributes/FlyingTarrask.Endpoints.Attributes.csproj -c Release -o artifacts
               dotnet pack src/FlyingTarrask.EntityFrameworkCore.Attributes/FlyingTarrask.EntityFrameworkCore.Attributes.csproj -c Release -o artifacts
               dotnet nuget push artifacts/*.nupkg \
                 --source https://nuget.pkg.github.com/FlyingTarrask/index.json \
-                --api-key "$GITHUB_TOKEN" \
+                --api-key "$GH_PACKAGES_TOKEN" \
                 --skip-duplicate
             '
