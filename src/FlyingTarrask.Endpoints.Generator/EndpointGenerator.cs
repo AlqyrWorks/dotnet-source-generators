@@ -16,6 +16,10 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 	private const string RouteGroupAttributeName = "FlyingTarrask.Endpoints.RouteGroupAttribute";
 	private const string UseGroupAttributeName = "FlyingTarrask.Endpoints.UseGroupAttribute";
 	private const string HttpMethodAttributeName = "FlyingTarrask.Endpoints.HttpMethodAttribute";
+	private const string EndpointFilterAttributeName = "FlyingTarrask.Endpoints.EndpointFilterAttribute";
+	private const string GlobalEndpointFilterAttributeName = "FlyingTarrask.Endpoints.GlobalEndpointFilterAttribute";
+	private const string UseFilterAttributeName = "FlyingTarrask.Endpoints.UseFilterAttribute";
+	private const string FilterBuilderName = "Microsoft.AspNetCore.Builder.IEndpointConventionBuilder";
 
 	private static readonly (string Attribute, string MapMethod, string? HttpMethod)[] Verbs =
 	[
@@ -52,6 +56,30 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 		DiagnosticSeverity.Error,
 		isEnabledByDefault: true);
 
+	private static readonly DiagnosticDescriptor InvalidFilter = new(
+		"FTE004",
+		"Invalid endpoint filter type",
+		"'{0}' cannot be mapped as an endpoint filter: {1}",
+		"FlyingTarrask.Endpoints",
+		DiagnosticSeverity.Error,
+		isEnabledByDefault: true);
+
+	private static readonly DiagnosticDescriptor InvalidUseFilter = new(
+		"FTE005",
+		"Invalid UseFilter target",
+		"'{0}' cannot use that filter: {1}",
+		"FlyingTarrask.Endpoints",
+		DiagnosticSeverity.Error,
+		isEnabledByDefault: true);
+
+	private static readonly DiagnosticDescriptor InvalidGlobalFilter = new(
+		"FTE006",
+		"Global endpoint filter cannot be attached",
+		"'{0}': {1}",
+		"FlyingTarrask.Endpoints",
+		DiagnosticSeverity.Error,
+		isEnabledByDefault: true);
+
 	public void Initialize(IncrementalGeneratorInitializationContext context)
 	{
 		var groups = context.SyntaxProvider.ForAttributeWithMetadataName(
@@ -62,7 +90,12 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 			.Select(static (hit, _) => hit!.Value)
 			.Collect();
 
-		context.RegisterSourceOutput(groups.Combine(CollectHits(context)), static (spc, pair) => Emit(spc, pair.Left, pair.Right));
+		var endpointFilters = CollectFilters(context, global: false);
+		var globalFilters = CollectFilters(context, global: true);
+		var routes = groups.Combine(CollectHits(context));
+		var filters = endpointFilters.Combine(globalFilters);
+		context.RegisterSourceOutput(routes.Combine(filters), static (spc, pair) =>
+			Emit(spc, pair.Left.Left, pair.Left.Right, pair.Right.Left, pair.Right.Right));
 	}
 
 	private static IncrementalValueProvider<ImmutableArray<Hit>> CollectHits(IncrementalGeneratorInitializationContext context)
@@ -107,6 +140,11 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 			return new Hit(name, mapMethod, "", httpMethod, hasConfigure: false, "", "annotated as [RouteGroup]; groups cannot be HTTP endpoints");
 		}
 
+		if (TypeDiscovery.HasAttribute(type, EndpointFilterAttributeName) || TypeDiscovery.HasAttribute(type, GlobalEndpointFilterAttributeName))
+		{
+			return new Hit(name, mapMethod, "", httpMethod, hasConfigure: false, "", "annotated as an endpoint filter; filters cannot be HTTP endpoints");
+		}
+
 		var typeError = TypeDiscovery.ValidatePublicConcreteNonGenericClass(type);
 		if (typeError is not null)
 		{
@@ -129,7 +167,20 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 			return new Hit(name, mapMethod, path, httpMethod, hasConfigure: false, "", useGroupError);
 		}
 
-		return new Hit(name, mapMethod, path, httpMethod, HasConfigure(type, context.SemanticModel.Compilation, "Microsoft.AspNetCore.Builder.RouteHandlerBuilder"), groupType, handleName: handleName);
+		if (!TryReadUseFilters(type, context.SemanticModel.Compilation, out var filters, out var useFilterError, out var useFilterDiagnostic))
+		{
+			return new Hit(name, mapMethod, path, httpMethod, hasConfigure: false, "", useFilterError, diagnosticId: useFilterDiagnostic);
+		}
+
+		return new Hit(
+			name,
+			mapMethod,
+			path,
+			httpMethod,
+			HasConfigure(type, context.SemanticModel.Compilation, "Microsoft.AspNetCore.Builder.RouteHandlerBuilder"),
+			groupType,
+			handleName: handleName,
+			filters: filters);
 	}
 
 	private static GroupHit? GetGroupHit(GeneratorAttributeSyntaxContext context, CancellationToken cancellationToken)
@@ -144,6 +195,11 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 		if (HasHttpMethodAttribute(type))
 		{
 			return new GroupHit(name, "", "", false, "annotated as an HTTP endpoint; groups cannot declare [Get]/[Post]/…");
+		}
+
+		if (TypeDiscovery.HasAttribute(type, EndpointFilterAttributeName) || TypeDiscovery.HasAttribute(type, GlobalEndpointFilterAttributeName))
+		{
+			return new GroupHit(name, "", "", false, "annotated as an endpoint filter; groups cannot be filters");
 		}
 
 		var typeError = TypeDiscovery.ValidatePublicConcreteNonGenericClass(type);
@@ -167,7 +223,12 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 			return new GroupHit(name, "", parentType, false, "[UseGroup] cannot target the same type");
 		}
 
-		return new GroupHit(name, ReadPrefix(context), parentType, true);
+		if (!TryReadUseFilters(type, context.SemanticModel.Compilation, out var filters, out var useFilterError, out var useFilterDiagnostic))
+		{
+			return new GroupHit(name, "", parentType, false, useFilterError, diagnosticId: useFilterDiagnostic);
+		}
+
+		return new GroupHit(name, ReadPrefix(context), parentType, true, filters: filters);
 	}
 
 	private static string ReadPrefix(GeneratorAttributeSyntaxContext context)
@@ -235,6 +296,178 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 		}
 
 		groupType = TypeDiscovery.FullyQualifiedName(named);
+		return true;
+	}
+
+	private static IncrementalValueProvider<ImmutableArray<FilterHit>> CollectFilters(
+		IncrementalGeneratorInitializationContext context,
+		bool global)
+	{
+		var attribute = global ? GlobalEndpointFilterAttributeName : EndpointFilterAttributeName;
+		return context.SyntaxProvider.ForAttributeWithMetadataName(
+				attribute,
+				static (node, _) => TypeDiscovery.IsTypeDeclaration(node),
+				(ctx, ct) => GetFilterHit(ctx, ct, global))
+			.Where(static hit => hit is not null)
+			.Select(static (hit, _) => hit!.Value)
+			.Collect();
+	}
+
+	private static FilterHit? GetFilterHit(GeneratorAttributeSyntaxContext context, CancellationToken cancellationToken, bool global)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+		if (context.TargetSymbol is not INamedTypeSymbol type)
+		{
+			return null;
+		}
+
+		var name = TypeDiscovery.FullyQualifiedName(type);
+		var isEndpointFilter = TypeDiscovery.HasAttribute(type, EndpointFilterAttributeName);
+		var isGlobal = TypeDiscovery.HasAttribute(type, GlobalEndpointFilterAttributeName);
+		if (isEndpointFilter && isGlobal)
+		{
+			return global
+				? new FilterHit(name, "annotated as both [EndpointFilter] and [GlobalEndpointFilter]", "FTE006")
+				: null;
+		}
+
+		if (global && HasUseFilter(type))
+		{
+			return new FilterHit(name, "[GlobalEndpointFilter] cannot declare [UseFilter]", "FTE006");
+		}
+
+		var shape = ValidateFilterShape(type, context.SemanticModel.Compilation);
+		if (shape is not null)
+		{
+			return new FilterHit(name, shape, "FTE004");
+		}
+
+		return new FilterHit(name, null, "");
+	}
+
+	private static string? ValidateFilterShape(INamedTypeSymbol type, Compilation compilation)
+	{
+		var typeError = TypeDiscovery.ValidatePublicConcreteNonGenericClass(type);
+		if (typeError is not null)
+		{
+			return typeError;
+		}
+
+		if (TypeDiscovery.HasAttribute(type, RouteGroupAttributeName))
+		{
+			return "annotated as [RouteGroup]";
+		}
+
+		if (HasHttpMethodAttribute(type))
+		{
+			return "annotated as an HTTP endpoint";
+		}
+
+		if (HasHandleMethod(type))
+		{
+			return "declares Handle/HandleAsync";
+		}
+
+		if (HasUseFilter(type))
+		{
+			return "declares [UseFilter]";
+		}
+
+		if (!HasConfigure(type, compilation, FilterBuilderName))
+		{
+			return "no public static Configure(IEndpointConventionBuilder) method";
+		}
+
+		return null;
+	}
+
+	private static bool HasUseFilter(INamedTypeSymbol type)
+	{
+		foreach (var attr in type.GetAttributes())
+		{
+			if (TypeDiscovery.IsAttribute(attr, UseFilterAttributeName))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool HasHandleMethod(INamedTypeSymbol type)
+	{
+		foreach (var member in type.GetMembers())
+		{
+			if (member is IMethodSymbol { DeclaredAccessibility: Accessibility.Public, IsStatic: true, MethodKind: MethodKind.Ordinary } method
+			    && method.Name is "Handle" or "HandleAsync"
+			    && method.TypeParameters.IsDefaultOrEmpty)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool TryReadUseFilters(
+		INamedTypeSymbol type,
+		Compilation compilation,
+		out ImmutableArray<string> filters,
+		out string error,
+		out string diagnosticId)
+	{
+		filters = ImmutableArray<string>.Empty;
+		error = "";
+		diagnosticId = "";
+		var found = new List<string>();
+		foreach (var attr in type.GetAttributes())
+		{
+			if (!TypeDiscovery.IsAttribute(attr, UseFilterAttributeName))
+			{
+				continue;
+			}
+
+			if (attr.ConstructorArguments.Length == 0 || attr.ConstructorArguments[0].Value is not INamedTypeSymbol named || named.TypeKind == TypeKind.Error)
+			{
+				error = "[UseFilter] type could not be resolved";
+				diagnosticId = "FTE005";
+				return false;
+			}
+
+			var filterName = TypeDiscovery.FullyQualifiedName(named);
+			if (string.Equals(filterName, TypeDiscovery.FullyQualifiedName(type), StringComparison.Ordinal))
+			{
+				error = "[UseFilter] cannot target the same type";
+				diagnosticId = "FTE005";
+				return false;
+			}
+
+			if (TypeDiscovery.HasAttribute(named, GlobalEndpointFilterAttributeName))
+			{
+				error = $"[UseFilter] target '{filterName}' is a [GlobalEndpointFilter] and cannot be added to an endpoint or a group";
+				diagnosticId = "FTE006";
+				return false;
+			}
+
+			if (!TypeDiscovery.HasAttribute(named, EndpointFilterAttributeName))
+			{
+				error = $"[UseFilter] target '{filterName}' is not a [EndpointFilter] type";
+				diagnosticId = "FTE005";
+				return false;
+			}
+
+			var shape = ValidateFilterShape(named, compilation);
+			if (shape is not null)
+			{
+				error = $"[UseFilter] target '{filterName}' cannot be used: {shape}";
+				diagnosticId = "FTE004";
+				return false;
+			}
+
+			found.Add(filterName);
+		}
+
+		filters = found.ToImmutableArray();
 		return true;
 	}
 
@@ -308,13 +541,34 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 		return false;
 	}
 
-	private static void Emit(SourceProductionContext context, ImmutableArray<GroupHit> groups, ImmutableArray<Hit> hits)
+	private static void Emit(
+		SourceProductionContext context,
+		ImmutableArray<GroupHit> groups,
+		ImmutableArray<Hit> hits,
+		ImmutableArray<FilterHit> endpointFilters,
+		ImmutableArray<FilterHit> globalFilters)
 	{
+		foreach (var filter in endpointFilters)
+		{
+			if (filter.Error is { Length: > 0 } error)
+			{
+				Report(context, filter.DiagnosticId, filter.TypeName, error);
+			}
+		}
+
+		foreach (var filter in globalFilters)
+		{
+			if (filter.Error is { Length: > 0 } error)
+			{
+				Report(context, filter.DiagnosticId, filter.TypeName, error);
+			}
+		}
+
 		foreach (var group in groups)
 		{
 			if (group.Error is { Length: > 0 } error)
 			{
-				context.ReportDiagnostic(Diagnostic.Create(InvalidGroup, Location.None, group.TypeName, error));
+				Report(context, group.DiagnosticId.Length > 0 ? group.DiagnosticId : "FTE002", group.TypeName, error);
 			}
 		}
 
@@ -322,7 +576,7 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 		{
 			if (hit.Error is { Length: > 0 } error)
 			{
-				context.ReportDiagnostic(Diagnostic.Create(InvalidEndpoint, Location.None, hit.TypeName, error));
+				Report(context, hit.DiagnosticId.Length > 0 ? hit.DiagnosticId : "FTE001", hit.TypeName, error);
 			}
 		}
 
@@ -395,8 +649,24 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 			}
 		}
 
+		var validGlobals = globalFilters
+			.Where(f => f.Error is not { Length: > 0 })
+			.OrderBy(f => f.TypeName, StringComparer.Ordinal)
+			.ToList();
+		var root = "app";
 		var groupVars = new Dictionary<string, string>(StringComparer.Ordinal);
 		var lines = new List<string>();
+		if (validGlobals.Count > 0)
+		{
+			lines.Add("\t\tvar __global = app.MapGroup(\"\");");
+			foreach (var filter in validGlobals)
+			{
+				lines.Add($"\t\t{filter.TypeName}.Configure(__global);");
+			}
+
+			root = "__global";
+		}
+
 		var index = 0;
 		foreach (var group in ordered)
 		{
@@ -407,21 +677,27 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 
 			var varName = "__rg" + index++;
 			groupVars[group.TypeName] = varName;
-			var parent = group.ParentType is { Length: > 0 } p ? groupVars[p] : "app";
+			var parent = group.ParentType is { Length: > 0 } p ? groupVars[p] : root;
 			var prefix = SymbolDisplay.FormatLiteral(group.Prefix, quote: true);
 			lines.Add($"\t\tvar {varName} = {parent}.MapGroup({prefix});");
+			foreach (var filter in group.Filters)
+			{
+				lines.Add($"\t\t{filter}.Configure({varName});");
+			}
+
 			if (group.HasConfigure)
 			{
 				lines.Add($"\t\t{group.TypeName}.Configure({varName});");
 			}
 		}
 
+		var endpointIndex = 0;
 		foreach (var hit in validHits
 			         .OrderBy(h => h.TypeName, StringComparer.Ordinal)
 			         .ThenBy(h => h.Path, StringComparer.Ordinal))
 		{
-			var target = hit.GroupType is { Length: > 0 } gt ? groupVars[gt] : "app";
-			lines.Add(ToMapping(hit, target));
+			var target = hit.GroupType is { Length: > 0 } gt ? groupVars[gt] : root;
+			lines.Add(ToMapping(hit, target, ref endpointIndex));
 		}
 
 		var body = string.Join("\n", lines);
@@ -495,24 +771,59 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 		return ordered;
 	}
 
-	private static string ToMapping(Hit hit, string target)
+	private static void Report(SourceProductionContext context, string diagnosticId, string typeName, string message)
+	{
+		var descriptor = diagnosticId switch
+		{
+			"FTE002" => InvalidGroup,
+			"FTE004" => InvalidFilter,
+			"FTE005" => InvalidUseFilter,
+			"FTE006" => InvalidGlobalFilter,
+			_ => InvalidEndpoint,
+		};
+		context.ReportDiagnostic(Diagnostic.Create(descriptor, Location.None, typeName, message));
+	}
+
+	private static string ToMapping(Hit hit, string target, ref int endpointIndex)
 	{
 		var path = SymbolDisplay.FormatLiteral(hit.Path, quote: true);
 		var map = hit.MapMethod == "MapMethods"
 			? $"{target}.MapMethods({path}, new[] {{ {SymbolDisplay.FormatLiteral(hit.HttpMethod ?? "", quote: true)} }}, {hit.TypeName}.{hit.HandleName})"
 			: $"{target}.{hit.MapMethod}({path}, {hit.TypeName}.{hit.HandleName})";
 
-		if (!hit.HasConfigure)
+		if (hit.Filters.IsDefaultOrEmpty && !hit.HasConfigure)
 		{
 			return $"\t\t{map};";
 		}
 
-		return $"\t\t{hit.TypeName}.Configure({map});";
+		var varName = "__ep" + endpointIndex++;
+		var lines = new List<string> { $"\t\tvar {varName} = {map};" };
+		foreach (var filter in hit.Filters)
+		{
+			lines.Add($"\t\t{filter}.Configure({varName});");
+		}
+
+		if (hit.HasConfigure)
+		{
+			lines.Add($"\t\t{hit.TypeName}.Configure({varName});");
+		}
+
+		return string.Join("\n", lines);
 	}
 
 	private readonly struct Hit
 	{
-		public Hit(string typeName, string mapMethod, string path, string? httpMethod, bool hasConfigure, string groupType, string? error = null, string handleName = "")
+		public Hit(
+			string typeName,
+			string mapMethod,
+			string path,
+			string? httpMethod,
+			bool hasConfigure,
+			string groupType,
+			string? error = null,
+			string handleName = "",
+			ImmutableArray<string> filters = default,
+			string diagnosticId = "")
 		{
 			TypeName = typeName;
 			MapMethod = mapMethod;
@@ -521,6 +832,8 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 			HasConfigure = hasConfigure;
 			GroupType = groupType;
 			HandleName = handleName;
+			Filters = filters.IsDefault ? ImmutableArray<string>.Empty : filters;
+			DiagnosticId = diagnosticId;
 			Error = error;
 		}
 
@@ -531,17 +844,28 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 		public bool HasConfigure { get; }
 		public string GroupType { get; }
 		public string HandleName { get; }
+		public ImmutableArray<string> Filters { get; }
+		public string DiagnosticId { get; }
 		public string? Error { get; }
 	}
 
 	private readonly struct GroupHit
 	{
-		public GroupHit(string typeName, string prefix, string parentType, bool hasConfigure, string? error = null)
+		public GroupHit(
+			string typeName,
+			string prefix,
+			string parentType,
+			bool hasConfigure,
+			string? error = null,
+			ImmutableArray<string> filters = default,
+			string diagnosticId = "")
 		{
 			TypeName = typeName;
 			Prefix = prefix;
 			ParentType = parentType;
 			HasConfigure = hasConfigure;
+			Filters = filters.IsDefault ? ImmutableArray<string>.Empty : filters;
+			DiagnosticId = diagnosticId;
 			Error = error;
 		}
 
@@ -549,6 +873,22 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 		public string Prefix { get; }
 		public string ParentType { get; }
 		public bool HasConfigure { get; }
+		public ImmutableArray<string> Filters { get; }
+		public string DiagnosticId { get; }
 		public string? Error { get; }
+	}
+
+	private readonly struct FilterHit
+	{
+		public FilterHit(string typeName, string? error, string diagnosticId)
+		{
+			TypeName = typeName;
+			Error = error;
+			DiagnosticId = diagnosticId;
+		}
+
+		public string TypeName { get; }
+		public string? Error { get; }
+		public string DiagnosticId { get; }
 	}
 }
