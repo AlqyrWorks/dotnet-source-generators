@@ -1,0 +1,24 @@
+---
+description: Keep GitHub Pages docs in sync with generator APIs, with install and usage examples
+alwaysApply: true
+---
+
+# Docs live in `docs/`, not the README
+
+Public documentation is segmented Markdown under `docs/` (GitHub Pages). The README is a pointer: purpose, link to Pages, and the NuGet feed. Do not grow package manuals inside `README.md`.
+
+| Change | Update |
+| --- | --- |
+| Feed, `PackageReference`, version, `DevelopmentDependency` | `docs/install.md` (version must match `Directory.Build.props` `<Version>`) |
+| `[Get]` / `[RouteGroup]` / `[EndpointFilter]` / `[GlobalEndpointFilter]` / `[UseFilter]` / `[Middleware]` / `MapEndpoints` / `FTExxx` / `FTMxxx` | `docs/endpoints.md` |
+| `[EntityConfiguration]` / `[Interceptor]` / `ApplyEntityConfigurations` / `AddEntityInterceptors` / `FECxxx` | `docs/entity-framework.md` |
+| Purpose of the repo (not a framework) | `docs/index.md` and the README opening paragraph |
+
+Every public attribute or generated extension on those pages must include: what hand-written wiring it replaces, a config/`PackageReference` snippet, and a usage example. English only. No PAT, Forgejo secrets, homelab hosts, or personal emails.
+
+```markdown
+# ❌ BAD — new [Interceptor] behavior explained only in chat or README
+# ✅ GOOD — `docs/entity-framework.md` shows AddEntityInterceptors + a DI constructor example
+```
+
+If you add a diagnostic id, add a row to the Diagnostics table on the matching page in the same change.
