@@ -5,8 +5,9 @@
 		<RootNamespace>FlyingTarrask.Endpoints</RootNamespace>
 		<AssemblyName>FlyingTarrask.Endpoints.Attributes</AssemblyName>
 		<PackageId>FlyingTarrask.Endpoints</PackageId>
-		<Description>ASP.NET Core minimal API endpoint and middleware attributes plus source generator (MapEndpoints).</Description>
-		<PackageTags>aspnetcore;minimal-apis;source-generator;roslyn</PackageTags>
+		<Description>ASP.NET Core minimal API endpoint, filter, and middleware attributes plus source generator (MapEndpoints).</Description>
+		<PackageTags>aspnetcore;minimal-apis;source-generator;roslyn;endpoint-filters</PackageTags>
+		<PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
 		<DevelopmentDependency>false</DevelopmentDependency>
 		<GeneratorProject>$(MSBuildThisFileDirectory)..\FlyingTarrask.Endpoints.Generator\FlyingTarrask.Endpoints.Generator.csproj</GeneratorProject>
 	</PropertyGroup>

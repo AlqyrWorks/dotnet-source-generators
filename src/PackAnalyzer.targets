@@ -6,6 +6,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="$(GeneratorProject)" ReferenceOutputAssembly="false" PrivateAssets="all" />
+		<None Include="PACKAGE.md" Pack="true" PackagePath="\" />
 	</ItemGroup>
 
 	<Target Name="_PackAnalyzerDlls">

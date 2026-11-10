@@ -10,6 +10,7 @@ Public documentation is segmented Markdown under `docs/` (GitHub Pages). The REA
 | Change | Update |
 | --- | --- |
 | Feed, `PackageReference`, version, `DevelopmentDependency` | `docs/install.md` (version must match `Directory.Build.props` `<Version>`) |
+| Pack, nuget.org, GitHub Packages, tag/`<Version>` match | `docs/publish.md` |
 | `[Get]` / `[RouteGroup]` / `[EndpointFilter]` / `[GlobalEndpointFilter]` / `[UseFilter]` / `[Middleware]` / `MapEndpoints` / `FTExxx` / `FTMxxx` | `docs/endpoints.md` |
 | `[EntityConfiguration]` / `[Interceptor]` / `ApplyEntityConfigurations` / `AddEntityInterceptors` / `FECxxx` | `docs/entity-framework.md` |
 | Purpose of the repo (not a framework) | `docs/index.md` and the README opening paragraph |

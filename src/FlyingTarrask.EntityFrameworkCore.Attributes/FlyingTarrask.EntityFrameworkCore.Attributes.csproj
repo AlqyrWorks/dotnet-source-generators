@@ -7,6 +7,7 @@
 		<PackageId>FlyingTarrask.EntityFrameworkCore</PackageId>
 		<Description>EF Core IEntityTypeConfiguration and IInterceptor discovery attributes plus source generator (ApplyEntityConfigurations, AddEntityInterceptors).</Description>
 		<PackageTags>efcore;entityframework;source-generator;roslyn;interceptors</PackageTags>
+		<PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
 		<DevelopmentDependency>false</DevelopmentDependency>
 		<GeneratorProject>$(MSBuildThisFileDirectory)..\FlyingTarrask.EntityFrameworkCore.Generator\FlyingTarrask.EntityFrameworkCore.Generator.csproj</GeneratorProject>
 	</PropertyGroup>

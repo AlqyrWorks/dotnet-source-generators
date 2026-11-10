@@ -11,9 +11,10 @@ jobs:
     runs-on: docker
     steps:
       - uses: actions/checkout@v4
-      - name: pack and push GitHub Packages
+      - name: pack and push GitHub Packages and nuget.org
         env:
           GH_PACKAGES_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
+          NUGET_ORG_API_KEY: ${{ secrets.NUGET_ORG_API_KEY }}
           GITHUB_REF: ${{ github.ref }}
           REF_NAME: ${{ github.ref_name }}
         run: |
@@ -35,6 +36,8 @@ jobs:
           docker run --rm \
             -v "$PWD":/src -w /src \
             -e GH_PACKAGES_TOKEN \
+            -e NUGET_ORG_API_KEY \
+            -e GITHUB_REF \
             mcr.microsoft.com/dotnet/sdk:10.0 \
             bash -c '
               set -euo pipefail
@@ -48,4 +51,15 @@ jobs:
                 --source https://nuget.pkg.github.com/FlyingTarrask/index.json \
                 --api-key "$GH_PACKAGES_TOKEN" \
                 --skip-duplicate
+              if [ -z "${NUGET_ORG_API_KEY:-}" ]; then
+                echo "secret NUGET_ORG_API_KEY is missing" >&2
+                case "${GITHUB_REF:-}" in
+                  refs/tags/v*) exit 1 ;;
+                esac
+              else
+                dotnet nuget push artifacts/*.nupkg \
+                  --source https://api.nuget.org/v3/index.json \
+                  --api-key "$NUGET_ORG_API_KEY" \
+                  --skip-duplicate
+              fi
             '

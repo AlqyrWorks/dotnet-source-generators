@@ -9,9 +9,7 @@ Documentation (install, Endpoints, Entity Framework Core):
 
 ## Install
 
-Feed (auth required, even for public packages): `https://nuget.pkg.github.com/FlyingTarrask/index.json`
-
-See [Install](docs/install.md) for `nuget.config` and `PackageReference`. Do not set `DevelopmentDependency` on these references: the attributes assemblies are runtime dependencies.
+Canonical feed is nuget.org. Until the first nuget.org publish, restore from GitHub Packages. See [Install](docs/install.md). Do not set `DevelopmentDependency` on these references: the attributes assemblies are runtime dependencies.
 
 ```xml
 <PackageReference Include="FlyingTarrask.Endpoints" Version="0.1.2" />
@@ -27,6 +25,6 @@ dotnet pack src/FlyingTarrask.Endpoints.Attributes/FlyingTarrask.Endpoints.Attri
 dotnet pack src/FlyingTarrask.EntityFrameworkCore.Attributes/FlyingTarrask.EntityFrameworkCore.Attributes.csproj -c Release -o artifacts
 ```
 
-Each nupkg must contain the attributes DLL under `lib/netstandard2.0/` and the generator plus `FlyingTarrask.Generators.Shared.dll` under `analyzers/dotnet/cs/`.
+Each nupkg must contain the attributes DLL under `lib/netstandard2.0/`, `PACKAGE.md` at the root, and the generator plus `FlyingTarrask.Generators.Shared.dll` under `analyzers/dotnet/cs/`.
 
-Publish only through Forgejo (`.forgejo/workflows/pack.yaml`). Tag `v*` must match `<Version>` (example: `0.1.2` → `v0.1.2`). A pre-release is a version suffix in props and on the tag (`0.1.0-alpha.1` / `v0.1.0-alpha.1`).
+Publish only through Forgejo (`.forgejo/workflows/pack.yaml`): GitHub Packages and nuget.org. Tag `v*` must match `<Version>` (example: `0.1.2` → `v0.1.2`). See [Publish](docs/publish.md).
