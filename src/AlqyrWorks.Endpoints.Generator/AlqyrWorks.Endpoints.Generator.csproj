@@ -2,8 +2,8 @@
 
 	<PropertyGroup>
 		<TargetFramework>netstandard2.0</TargetFramework>
-		<RootNamespace>FlyingTarrask.Endpoints.Generator</RootNamespace>
-		<AssemblyName>FlyingTarrask.Endpoints.Generator</AssemblyName>
+		<RootNamespace>AlqyrWorks.Endpoints.Generator</RootNamespace>
+		<AssemblyName>AlqyrWorks.Endpoints.Generator</AssemblyName>
 		<EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
 		<IsRoslynComponent>true</IsRoslynComponent>
 		<IsPackable>false</IsPackable>
@@ -15,7 +15,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\FlyingTarrask.Generators.Shared\FlyingTarrask.Generators.Shared.csproj" PrivateAssets="all" />
+		<ProjectReference Include="..\AlqyrWorks.Generators.Shared\AlqyrWorks.Generators.Shared.csproj" PrivateAssets="all" />
 	</ItemGroup>
 
 	<ItemGroup>

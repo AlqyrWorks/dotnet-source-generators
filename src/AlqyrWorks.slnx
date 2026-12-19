@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+  </Configurations>
+  <Project Path="AlqyrWorks.Generators.Shared/AlqyrWorks.Generators.Shared.csproj" />
+  <Project Path="AlqyrWorks.Endpoints.Attributes/AlqyrWorks.Endpoints.Attributes.csproj" />
+  <Project Path="AlqyrWorks.Endpoints.Generator/AlqyrWorks.Endpoints.Generator.csproj" />
+  <Project Path="AlqyrWorks.EntityFrameworkCore.Attributes/AlqyrWorks.EntityFrameworkCore.Attributes.csproj" />
+  <Project Path="AlqyrWorks.EntityFrameworkCore.Generator/AlqyrWorks.EntityFrameworkCore.Generator.csproj" />
+</Solution>

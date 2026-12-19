@@ -2,8 +2,8 @@
 
 	<PropertyGroup>
 		<TargetFramework>netstandard2.0</TargetFramework>
-		<RootNamespace>FlyingTarrask.Generators.Shared</RootNamespace>
-		<AssemblyName>FlyingTarrask.Generators.Shared</AssemblyName>
+		<RootNamespace>AlqyrWorks.Generators.Shared</RootNamespace>
+		<AssemblyName>AlqyrWorks.Generators.Shared</AssemblyName>
 		<IsPackable>false</IsPackable>
 		<EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
 	</PropertyGroup>
