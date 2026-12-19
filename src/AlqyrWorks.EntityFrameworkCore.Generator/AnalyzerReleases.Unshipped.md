@@ -5,5 +5,5 @@
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
-FEC001 | AlqyrWorks.EntityFrameworkCore | Error | Invalid entity configuration type
-FEC002 | AlqyrWorks.EntityFrameworkCore | Error | Invalid interceptor type
+AEC001 | AlqyrWorks.EntityFrameworkCore | Error | Invalid entity configuration type
+AEC002 | AlqyrWorks.EntityFrameworkCore | Error | Invalid interceptor type

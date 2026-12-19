@@ -5,11 +5,11 @@
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
-FTE001 | AlqyrWorks.Endpoints | Error | Invalid HTTP endpoint type
-FTE002 | AlqyrWorks.Endpoints | Error | Invalid route group type
-FTE003 | AlqyrWorks.Endpoints | Error | Route group cycle
-FTE004 | AlqyrWorks.Endpoints | Error | Invalid endpoint filter type
-FTE005 | AlqyrWorks.Endpoints | Error | Invalid UseFilter target
-FTE006 | AlqyrWorks.Endpoints | Error | Global endpoint filter cannot be attached
-FTM001 | AlqyrWorks.Endpoints | Error | Invalid HTTP middleware type
-FTM002 | AlqyrWorks.Endpoints | Error | Middleware dependency cycle
+AWE001 | AlqyrWorks.Endpoints | Error | Invalid HTTP endpoint type
+AWE002 | AlqyrWorks.Endpoints | Error | Invalid route group type
+AWE003 | AlqyrWorks.Endpoints | Error | Route group cycle
+AWE004 | AlqyrWorks.Endpoints | Error | Invalid endpoint filter type
+AWE005 | AlqyrWorks.Endpoints | Error | Invalid UseFilter target
+AWE006 | AlqyrWorks.Endpoints | Error | Global endpoint filter cannot be attached
+AWM001 | AlqyrWorks.Endpoints | Error | Invalid HTTP middleware type
+AWM002 | AlqyrWorks.Endpoints | Error | Middleware dependency cycle

@@ -13,7 +13,7 @@ public sealed class EntityConfigurationGenerator : IIncrementalGenerator
 	private const string AttributeName = "AlqyrWorks.EntityFrameworkCore.EntityConfigurationAttribute";
 
 	private static readonly DiagnosticDescriptor InvalidConfiguration = new(
-		"FEC001",
+		"AEC001",
 		"Invalid entity configuration type",
 		"'{0}' cannot be applied: {1}",
 		"AlqyrWorks.EntityFrameworkCore",

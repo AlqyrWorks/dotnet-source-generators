@@ -15,7 +15,7 @@ public sealed class MiddlewareGenerator : IIncrementalGenerator
 	private const string AttributeName = "AlqyrWorks.Endpoints.MiddlewareAttribute";
 
 	private static readonly DiagnosticDescriptor InvalidMiddleware = new(
-		"FTM001",
+		"AWM001",
 		"Invalid HTTP middleware type",
 		"'{0}' cannot be mapped: {1}",
 		"AlqyrWorks.Endpoints",
@@ -23,7 +23,7 @@ public sealed class MiddlewareGenerator : IIncrementalGenerator
 		isEnabledByDefault: true);
 
 	private static readonly DiagnosticDescriptor DependencyCycle = new(
-		"FTM002",
+		"AWM002",
 		"Middleware dependency cycle",
 		"Middleware dependency cycle involving: {0}",
 		"AlqyrWorks.Endpoints",

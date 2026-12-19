@@ -13,7 +13,7 @@ public sealed class InterceptorGenerator : IIncrementalGenerator
 	private const string AttributeName = "AlqyrWorks.EntityFrameworkCore.InterceptorAttribute";
 
 	private static readonly DiagnosticDescriptor InvalidInterceptor = new(
-		"FEC002",
+		"AEC002",
 		"Invalid interceptor type",
 		"'{0}' cannot be applied: {1}",
 		"AlqyrWorks.EntityFrameworkCore",
