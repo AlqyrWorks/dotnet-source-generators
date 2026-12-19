@@ -5,12 +5,12 @@ nav_order: 3
 permalink: /endpoints/
 ---
 
-# FlyingTarrask.Endpoints
+# AlqyrWorks.Endpoints
 
 Generates `MapGet` / `MapPost` / …, `MapGroup`, and pipeline middleware from public types. Call `MapEndpoints` once.
 
 ```xml
-<PackageReference Include="FlyingTarrask.Endpoints" Version="0.1.2" />
+<PackageReference Include="AlqyrWorks.Endpoints" Version="0.2.0" />
 ```
 
 ```csharp
@@ -43,11 +43,11 @@ public static class CreateItem
 }
 ```
 
-Invalid types fail the build with `FTE001`.
+Invalid types fail the build with `AWE001`.
 
 ## Route groups
 
-`[RouteGroup("prefix")]` types only have `Configure(RouteGroupBuilder)` (no `Handle`). Empty prefix is valid. Nest an endpoint or another group with `[UseGroup(typeof(TheGroup))]`. Cycles and self-references fail the build (`FTE003`). Invalid group types are `FTE002`.
+`[RouteGroup("prefix")]` types only have `Configure(RouteGroupBuilder)` (no `Handle`). Empty prefix is valid. Nest an endpoint or another group with `[UseGroup(typeof(TheGroup))]`. Cycles and self-references fail the build (`AWE003`). Invalid group types are `AWE002`.
 
 ```csharp
 [RouteGroup("/api")]
@@ -93,11 +93,11 @@ public static class ListItems
 }
 ```
 
-Invalid filter types are `FTE004`. A `[UseFilter]` target that is not an `[EndpointFilter]` is `FTE005`. Attaching a `[GlobalEndpointFilter]`, or combining the two attributes, is `FTE006`.
+Invalid filter types are `AWE004`. A `[UseFilter]` target that is not an `[EndpointFilter]` is `AWE005`. Attaching a `[GlobalEndpointFilter]`, or combining the two attributes, is `AWE006`.
 
 ## Middleware
 
-`[Middleware]` types have one public static `Handle` / `HandleAsync` that returns `Task` or `ValueTask` and takes `HttpContext` plus `RequestDelegate`. Extra parameters come from DI; `CancellationToken` uses `RequestAborted`. Constructor types on `[Middleware(typeof(Other))]` run first (topological order; cycles fail with `FTM002`). Invalid middleware types are `FTM001`.
+`[Middleware]` types have one public static `Handle` / `HandleAsync` that returns `Task` or `ValueTask` and takes `HttpContext` plus `RequestDelegate`. Extra parameters come from DI; `CancellationToken` uses `RequestAborted`. Constructor types on `[Middleware(typeof(Other))]` run first (topological order; cycles fail with `AWM002`). Invalid middleware types are `AWM001`.
 
 ```csharp
 [Middleware]
@@ -128,11 +128,11 @@ public static class Timing
 
 | Id | When |
 | --- | --- |
-| `FTE001` | HTTP type is not a public non-generic class with a single `Handle` / `HandleAsync` |
-| `FTE002` | Route group type is invalid (for example it has `Handle`) |
-| `FTE003` | `[UseGroup]` cycle or self-reference |
-| `FTE004` | Endpoint filter type is invalid |
-| `FTE005` | `[UseFilter]` target is not an `[EndpointFilter]` |
-| `FTE006` | `[GlobalEndpointFilter]` is attached or combined with `[EndpointFilter]` |
-| `FTM001` | Middleware type is invalid |
-| `FTM002` | `[Middleware(typeof(...))]` cycle |
+| `AWE001` | HTTP type is not a public non-generic class with a single `Handle` / `HandleAsync` |
+| `AWE002` | Route group type is invalid (for example it has `Handle`) |
+| `AWE003` | `[UseGroup]` cycle or self-reference |
+| `AWE004` | Endpoint filter type is invalid |
+| `AWE005` | `[UseFilter]` target is not an `[EndpointFilter]` |
+| `AWE006` | `[GlobalEndpointFilter]` is attached or combined with `[EndpointFilter]` |
+| `AWM001` | Middleware type is invalid |
+| `AWM002` | `[Middleware(typeof(...))]` cycle |

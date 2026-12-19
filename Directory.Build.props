@@ -2,15 +2,15 @@
 	<PropertyGroup>
 		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
-		<Authors>FlyingTarrask</Authors>
-		<Company>FlyingTarrask</Company>
-		<Copyright>Copyright (c) 2026 FlyingTarrask</Copyright>
+		<Authors>AlqyrWorks</Authors>
+		<Company>AlqyrWorks</Company>
+		<Copyright>Copyright (c) 2026 AlqyrWorks</Copyright>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-		<PackageProjectUrl>https://github.com/FlyingTarrask/dotnet-source-generators</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/FlyingTarrask/dotnet-source-generators</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/AlqyrWorks/dotnet-source-generators</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/AlqyrWorks/dotnet-source-generators</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
-		<Version>0.1.2</Version>
+		<Version>0.2.0</Version>
 		<PackageOutputPath>$(MSBuildThisFileDirectory)artifacts</PackageOutputPath>
 	</PropertyGroup>
 </Project>

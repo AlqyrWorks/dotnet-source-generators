@@ -45,10 +45,10 @@ jobs:
                 echo "secret GH_PACKAGES_TOKEN is missing" >&2
                 exit 1
               fi
-              dotnet pack src/FlyingTarrask.Endpoints.Attributes/FlyingTarrask.Endpoints.Attributes.csproj -c Release -o artifacts
-              dotnet pack src/FlyingTarrask.EntityFrameworkCore.Attributes/FlyingTarrask.EntityFrameworkCore.Attributes.csproj -c Release -o artifacts
+              dotnet pack src/AlqyrWorks.Endpoints.Attributes/AlqyrWorks.Endpoints.Attributes.csproj -c Release -o artifacts
+              dotnet pack src/AlqyrWorks.EntityFrameworkCore.Attributes/AlqyrWorks.EntityFrameworkCore.Attributes.csproj -c Release -o artifacts
               dotnet nuget push artifacts/*.nupkg \
-                --source https://nuget.pkg.github.com/FlyingTarrask/index.json \
+                --source https://nuget.pkg.github.com/AlqyrWorks/index.json \
                 --api-key "$GH_PACKAGES_TOKEN" \
                 --skip-duplicate
               if [ -z "${NUGET_ORG_API_KEY:-}" ]; then

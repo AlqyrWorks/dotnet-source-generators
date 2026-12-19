@@ -11,8 +11,8 @@ Canonical feed is nuget.org (no extra `nuget.config`). Until the first nuget.org
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="FlyingTarrask.Endpoints" Version="0.1.2" />
-  <PackageReference Include="FlyingTarrask.EntityFrameworkCore" Version="0.1.2" />
+  <PackageReference Include="AlqyrWorks.Endpoints" Version="0.2.0" />
+  <PackageReference Include="AlqyrWorks.EntityFrameworkCore" Version="0.2.0" />
 </ItemGroup>
 ```
 
@@ -22,16 +22,16 @@ Version is `<Version>` in `Directory.Build.props` of this repository. Match the 
 
 ## After restore
 
-The nupkg ships attributes under `lib/netstandard2.0/` and the generator plus `FlyingTarrask.Generators.Shared.dll` under `analyzers/dotnet/cs/`. You do not add a `ProjectReference` to the generator.
+The nupkg ships attributes under `lib/netstandard2.0/` and the generator plus `AlqyrWorks.Generators.Shared.dll` under `analyzers/dotnet/cs/`. You do not add a `ProjectReference` to the generator.
 
 ## GitHub Packages
 
-Same package IDs at `https://nuget.pkg.github.com/FlyingTarrask/index.json`. Auth is required even for public packages (`read:packages`).
+Same package IDs at `https://nuget.pkg.github.com/AlqyrWorks/index.json`. Auth is required even for public packages (`read:packages`).
 
 ```xml
 <packageSources>
   <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />
-  <add key="github-flyingtarrask" value="https://nuget.pkg.github.com/FlyingTarrask/index.json" />
+  <add key="github-alqyrworks" value="https://nuget.pkg.github.com/AlqyrWorks/index.json" />
 </packageSources>
 ```
 

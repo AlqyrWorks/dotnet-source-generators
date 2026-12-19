@@ -11,8 +11,8 @@ Public documentation is segmented Markdown under `docs/` (GitHub Pages). The REA
 | --- | --- |
 | Feed, `PackageReference`, version, `DevelopmentDependency` | `docs/install.md` (version must match `Directory.Build.props` `<Version>`) |
 | Pack, nuget.org, GitHub Packages, tag/`<Version>` match | `docs/publish.md` |
-| `[Get]` / `[RouteGroup]` / `[EndpointFilter]` / `[GlobalEndpointFilter]` / `[UseFilter]` / `[Middleware]` / `MapEndpoints` / `FTExxx` / `FTMxxx` | `docs/endpoints.md` |
-| `[EntityConfiguration]` / `[Interceptor]` / `ApplyEntityConfigurations` / `AddEntityInterceptors` / `FECxxx` | `docs/entity-framework.md` |
+| `[Get]` / `[RouteGroup]` / `[EndpointFilter]` / `[GlobalEndpointFilter]` / `[UseFilter]` / `[Middleware]` / `MapEndpoints` / `AWExxx` / `AWMxxx` | `docs/endpoints.md` |
+| `[EntityConfiguration]` / `[Interceptor]` / `ApplyEntityConfigurations` / `AddEntityInterceptors` / `AECxxx` | `docs/entity-framework.md` |
 | Purpose of the repo (not a framework) | `docs/index.md` and the README opening paragraph |
 
 Every public attribute or generated extension on those pages must include: what hand-written wiring it replaces, a config/`PackageReference` snippet, and a usage example. English only. No PAT, Forgejo secrets, homelab hosts, or personal emails.

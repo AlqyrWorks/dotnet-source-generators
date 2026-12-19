@@ -1,6 +1,6 @@
 using System;
 
-namespace FlyingTarrask.EntityFrameworkCore;
+namespace AlqyrWorks.EntityFrameworkCore;
 
 /// <summary>
 /// Marks a public concrete <c>IEntityTypeConfiguration&lt;T&gt;</c> with a

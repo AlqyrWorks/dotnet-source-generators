@@ -3,80 +3,80 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
-using FlyingTarrask.Generators.Shared;
+using AlqyrWorks.Generators.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace FlyingTarrask.Endpoints.Generator;
+namespace AlqyrWorks.Endpoints.Generator;
 
 [Generator(LanguageNames.CSharp)]
 public sealed class EndpointGenerator : IIncrementalGenerator
 {
-	private const string RouteGroupAttributeName = "FlyingTarrask.Endpoints.RouteGroupAttribute";
-	private const string UseGroupAttributeName = "FlyingTarrask.Endpoints.UseGroupAttribute";
-	private const string HttpMethodAttributeName = "FlyingTarrask.Endpoints.HttpMethodAttribute";
-	private const string EndpointFilterAttributeName = "FlyingTarrask.Endpoints.EndpointFilterAttribute";
-	private const string GlobalEndpointFilterAttributeName = "FlyingTarrask.Endpoints.GlobalEndpointFilterAttribute";
-	private const string UseFilterAttributeName = "FlyingTarrask.Endpoints.UseFilterAttribute";
+	private const string RouteGroupAttributeName = "AlqyrWorks.Endpoints.RouteGroupAttribute";
+	private const string UseGroupAttributeName = "AlqyrWorks.Endpoints.UseGroupAttribute";
+	private const string HttpMethodAttributeName = "AlqyrWorks.Endpoints.HttpMethodAttribute";
+	private const string EndpointFilterAttributeName = "AlqyrWorks.Endpoints.EndpointFilterAttribute";
+	private const string GlobalEndpointFilterAttributeName = "AlqyrWorks.Endpoints.GlobalEndpointFilterAttribute";
+	private const string UseFilterAttributeName = "AlqyrWorks.Endpoints.UseFilterAttribute";
 	private const string FilterBuilderName = "Microsoft.AspNetCore.Builder.IEndpointConventionBuilder";
 
 	private static readonly (string Attribute, string MapMethod, string? HttpMethod)[] Verbs =
 	[
-		("FlyingTarrask.Endpoints.GetAttribute", "MapGet", null),
-		("FlyingTarrask.Endpoints.PostAttribute", "MapPost", null),
-		("FlyingTarrask.Endpoints.PutAttribute", "MapPut", null),
-		("FlyingTarrask.Endpoints.PatchAttribute", "MapPatch", null),
-		("FlyingTarrask.Endpoints.DeleteAttribute", "MapDelete", null),
-		("FlyingTarrask.Endpoints.HeadAttribute", "MapMethods", "HEAD"),
-		("FlyingTarrask.Endpoints.OptionsAttribute", "MapMethods", "OPTIONS"),
+		("AlqyrWorks.Endpoints.GetAttribute", "MapGet", null),
+		("AlqyrWorks.Endpoints.PostAttribute", "MapPost", null),
+		("AlqyrWorks.Endpoints.PutAttribute", "MapPut", null),
+		("AlqyrWorks.Endpoints.PatchAttribute", "MapPatch", null),
+		("AlqyrWorks.Endpoints.DeleteAttribute", "MapDelete", null),
+		("AlqyrWorks.Endpoints.HeadAttribute", "MapMethods", "HEAD"),
+		("AlqyrWorks.Endpoints.OptionsAttribute", "MapMethods", "OPTIONS"),
 	];
 
 	private static readonly DiagnosticDescriptor InvalidEndpoint = new(
-		"FTE001",
+		"AWE001",
 		"Invalid HTTP endpoint type",
 		"'{0}' cannot be mapped: {1}",
-		"FlyingTarrask.Endpoints",
+		"AlqyrWorks.Endpoints",
 		DiagnosticSeverity.Error,
 		isEnabledByDefault: true);
 
 	private static readonly DiagnosticDescriptor InvalidGroup = new(
-		"FTE002",
+		"AWE002",
 		"Invalid route group type",
 		"'{0}' cannot be mapped as a route group: {1}",
-		"FlyingTarrask.Endpoints",
+		"AlqyrWorks.Endpoints",
 		DiagnosticSeverity.Error,
 		isEnabledByDefault: true);
 
 	private static readonly DiagnosticDescriptor GroupCycle = new(
-		"FTE003",
+		"AWE003",
 		"Route group cycle",
 		"Route group cycle involving: {0}",
-		"FlyingTarrask.Endpoints",
+		"AlqyrWorks.Endpoints",
 		DiagnosticSeverity.Error,
 		isEnabledByDefault: true);
 
 	private static readonly DiagnosticDescriptor InvalidFilter = new(
-		"FTE004",
+		"AWE004",
 		"Invalid endpoint filter type",
 		"'{0}' cannot be mapped as an endpoint filter: {1}",
-		"FlyingTarrask.Endpoints",
+		"AlqyrWorks.Endpoints",
 		DiagnosticSeverity.Error,
 		isEnabledByDefault: true);
 
 	private static readonly DiagnosticDescriptor InvalidUseFilter = new(
-		"FTE005",
+		"AWE005",
 		"Invalid UseFilter target",
 		"'{0}' cannot use that filter: {1}",
-		"FlyingTarrask.Endpoints",
+		"AlqyrWorks.Endpoints",
 		DiagnosticSeverity.Error,
 		isEnabledByDefault: true);
 
 	private static readonly DiagnosticDescriptor InvalidGlobalFilter = new(
-		"FTE006",
+		"AWE006",
 		"Global endpoint filter cannot be attached",
 		"'{0}': {1}",
-		"FlyingTarrask.Endpoints",
+		"AlqyrWorks.Endpoints",
 		DiagnosticSeverity.Error,
 		isEnabledByDefault: true);
 
@@ -327,19 +327,19 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 		if (isEndpointFilter && isGlobal)
 		{
 			return global
-				? new FilterHit(name, "annotated as both [EndpointFilter] and [GlobalEndpointFilter]", "FTE006")
+				? new FilterHit(name, "annotated as both [EndpointFilter] and [GlobalEndpointFilter]", "AWE006")
 				: null;
 		}
 
 		if (global && HasUseFilter(type))
 		{
-			return new FilterHit(name, "[GlobalEndpointFilter] cannot declare [UseFilter]", "FTE006");
+			return new FilterHit(name, "[GlobalEndpointFilter] cannot declare [UseFilter]", "AWE006");
 		}
 
 		var shape = ValidateFilterShape(type, context.SemanticModel.Compilation);
 		if (shape is not null)
 		{
-			return new FilterHit(name, shape, "FTE004");
+			return new FilterHit(name, shape, "AWE004");
 		}
 
 		return new FilterHit(name, null, "");
@@ -430,7 +430,7 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 			if (attr.ConstructorArguments.Length == 0 || attr.ConstructorArguments[0].Value is not INamedTypeSymbol named || named.TypeKind == TypeKind.Error)
 			{
 				error = "[UseFilter] type could not be resolved";
-				diagnosticId = "FTE005";
+				diagnosticId = "AWE005";
 				return false;
 			}
 
@@ -438,21 +438,21 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 			if (string.Equals(filterName, TypeDiscovery.FullyQualifiedName(type), StringComparison.Ordinal))
 			{
 				error = "[UseFilter] cannot target the same type";
-				diagnosticId = "FTE005";
+				diagnosticId = "AWE005";
 				return false;
 			}
 
 			if (TypeDiscovery.HasAttribute(named, GlobalEndpointFilterAttributeName))
 			{
 				error = $"[UseFilter] target '{filterName}' is a [GlobalEndpointFilter] and cannot be added to an endpoint or a group";
-				diagnosticId = "FTE006";
+				diagnosticId = "AWE006";
 				return false;
 			}
 
 			if (!TypeDiscovery.HasAttribute(named, EndpointFilterAttributeName))
 			{
 				error = $"[UseFilter] target '{filterName}' is not a [EndpointFilter] type";
-				diagnosticId = "FTE005";
+				diagnosticId = "AWE005";
 				return false;
 			}
 
@@ -460,7 +460,7 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 			if (shape is not null)
 			{
 				error = $"[UseFilter] target '{filterName}' cannot be used: {shape}";
-				diagnosticId = "FTE004";
+				diagnosticId = "AWE004";
 				return false;
 			}
 
@@ -568,7 +568,7 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 		{
 			if (group.Error is { Length: > 0 } error)
 			{
-				Report(context, group.DiagnosticId.Length > 0 ? group.DiagnosticId : "FTE002", group.TypeName, error);
+				Report(context, group.DiagnosticId.Length > 0 ? group.DiagnosticId : "AWE002", group.TypeName, error);
 			}
 		}
 
@@ -576,7 +576,7 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 		{
 			if (hit.Error is { Length: > 0 } error)
 			{
-				Report(context, hit.DiagnosticId.Length > 0 ? hit.DiagnosticId : "FTE001", hit.TypeName, error);
+				Report(context, hit.DiagnosticId.Length > 0 ? hit.DiagnosticId : "AWE001", hit.TypeName, error);
 			}
 		}
 
@@ -705,9 +705,9 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 			// <auto-generated/>
 			#nullable enable
 
-			namespace FlyingTarrask.Endpoints;
+			namespace AlqyrWorks.Endpoints;
 
-			public static partial class FlyingTarraskExtensions
+			public static partial class AlqyrWorksExtensions
 			{
 				public static global::Microsoft.AspNetCore.Builder.WebApplication MapEndpoints(this global::Microsoft.AspNetCore.Builder.WebApplication app)
 				{
@@ -775,10 +775,10 @@ public sealed class EndpointGenerator : IIncrementalGenerator
 	{
 		var descriptor = diagnosticId switch
 		{
-			"FTE002" => InvalidGroup,
-			"FTE004" => InvalidFilter,
-			"FTE005" => InvalidUseFilter,
-			"FTE006" => InvalidGlobalFilter,
+			"AWE002" => InvalidGroup,
+			"AWE004" => InvalidFilter,
+			"AWE005" => InvalidUseFilter,
+			"AWE006" => InvalidGlobalFilter,
 			_ => InvalidEndpoint,
 		};
 		context.ReportDiagnostic(Diagnostic.Create(descriptor, Location.None, typeName, message));

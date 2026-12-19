@@ -1,13 +1,13 @@
-# FlyingTarrask.Endpoints
+# AlqyrWorks.Endpoints
 
 Compile-time `MapGet` / `MapPost` / …, route groups, endpoint filters, and middleware. Not a framework: it emits the registrations you would write by hand.
 
 ```xml
-<PackageReference Include="FlyingTarrask.Endpoints" Version="0.1.2" />
+<PackageReference Include="AlqyrWorks.Endpoints" Version="0.2.0" />
 ```
 
 ```csharp
 app.MapEndpoints();
 ```
 
-Docs: <https://flyingtarrask.github.io/dotnet-source-generators/endpoints/>
+Docs: <https://alqyrworks.github.io/dotnet-source-generators/endpoints/>
