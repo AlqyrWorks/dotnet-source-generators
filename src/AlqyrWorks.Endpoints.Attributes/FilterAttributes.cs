@@ -1,6 +1,6 @@
 using System;
 
-namespace FlyingTarrask.Endpoints;
+namespace AlqyrWorks.Endpoints;
 
 /// <summary>
 /// Marks a public type that only has <c>Configure(IEndpointConventionBuilder)</c>.

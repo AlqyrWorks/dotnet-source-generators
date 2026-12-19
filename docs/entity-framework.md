@@ -5,12 +5,12 @@ nav_order: 4
 permalink: /entity-framework/
 ---
 
-# FlyingTarrask.EntityFrameworkCore
+# AlqyrWorks.EntityFrameworkCore
 
 Generates `ApplyConfiguration` calls and EF interceptor DI registration from public types.
 
 ```xml
-<PackageReference Include="FlyingTarrask.EntityFrameworkCore" Version="0.1.2" />
+<PackageReference Include="AlqyrWorks.EntityFrameworkCore" Version="0.2.0" />
 ```
 
 ## Entity configurations

@@ -1,6 +1,6 @@
 using System;
 
-namespace FlyingTarrask.EntityFrameworkCore;
+namespace AlqyrWorks.EntityFrameworkCore;
 
 /// <summary>
 /// Marks a public concrete <c>IInterceptor</c> (including

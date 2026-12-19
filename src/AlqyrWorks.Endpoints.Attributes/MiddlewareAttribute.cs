@@ -1,6 +1,6 @@
 using System;
 
-namespace FlyingTarrask.Endpoints;
+namespace AlqyrWorks.Endpoints;
 
 /// <summary>
 /// Marks a public type with a public static <c>Handle</c> / <c>HandleAsync</c>

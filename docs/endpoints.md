@@ -5,12 +5,12 @@ nav_order: 3
 permalink: /endpoints/
 ---
 
-# FlyingTarrask.Endpoints
+# AlqyrWorks.Endpoints
 
 Generates `MapGet` / `MapPost` / …, `MapGroup`, and pipeline middleware from public types. Call `MapEndpoints` once.
 
 ```xml
-<PackageReference Include="FlyingTarrask.Endpoints" Version="0.1.2" />
+<PackageReference Include="AlqyrWorks.Endpoints" Version="0.2.0" />
 ```
 
 ```csharp
