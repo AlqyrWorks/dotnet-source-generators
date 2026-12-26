@@ -27,4 +27,4 @@ dotnet pack src/AlqyrWorks.EntityFrameworkCore.Attributes/AlqyrWorks.EntityFrame
 
 Each nupkg must contain the attributes DLL under `lib/netstandard2.0/`, `PACKAGE.md` at the root, and the generator plus `AlqyrWorks.Generators.Shared.dll` under `analyzers/dotnet/cs/`.
 
-Publish only through Forgejo (`.forgejo/workflows/pack.yaml`): GitHub Packages and nuget.org. Tag `v*` must match `<Version>` (example: `0.2.0` → `v0.2.0`). See [Publish](docs/publish.md).
+Publish nuget.org from GitHub Actions (`.github/workflows/publish-nuget.yml`) and GitHub Packages from Forgejo (`.forgejo/workflows/pack.yaml`). Tag `v*` must match `<Version>` (example: `0.2.0` → `v0.2.0`). See [Publish](docs/publish.md).
